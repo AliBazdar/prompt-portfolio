@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moltbook SaaS Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #333;
+}
+.container {
+  display: grid;
+  grid-template-columns: 220px 1fr 320px;
+  height: 100vh;
+  gap: 10px;
+  padding: 10px;
+}
+.panel {
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  overflow: auto;
+}
+.timeline div {
+  padding: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+.timeline div:hover {
+  background: #eef;
+}
+.timeline div.active {
+  background: #667eea;
+  color: white;
+}
+textarea {
+  width: 100%;
+  height: 200px;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: border 0.2s;
+}
+textarea:focus {
+  border-color: #667eea;
+}
+button {
+  margin-top: 10px;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.primary {
+  background: #667eea;
+  color: white;
+}
+.secondary {
+  background: #eee;
+}
+.ai-box {
+  background: #f9f9ff;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  min-height: 80px;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(5px);} 
+  to {opacity: 1; transform: translateY(0);} 
+}
+.header {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  color: white;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .container {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+}
+</style>
+</head>
+<body>
+<div class="header">🧠 Moltbook — Your Thinking, Evolving</div>
+<div class="container">
+
+  <div class="panel">
+    <h3>Versions</h3>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Thought</h3>
+    <textarea id="thoughtInput" placeholder="Start typing your thought..."></textarea>
+    <button class="secondary" onclick="saveThought()">Save Version</button>
+    <button class="primary" onclick="evolveThought()">Evolve Thought</button>
+  </div>
+
+  <div class="panel">
+    <h3>AI Panel</h3>
+    <div id="aiOutput" class="ai-box">AI suggestions will appear here.</div>
+    <button class="primary" onclick="acceptEvolution()">Accept Evolution</button>
+  </div>
+
+</div>
+
+<script>
+let thoughts = [];
+let currentIndex = -1;
+let suggested = "";
+
+function renderTimeline() {
+  const timeline = document.getElementById('timeline');
+  timeline.innerHTML = '';
+  thoughts.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.textContent = 'v' + (i + 1);
+    div.className = i === currentIndex ? 'active' : '';
+    div.onclick = () => loadThought(i);
+    timeline.appendChild(div);
+  });
+}
+
+function loadThought(index) {
+  currentIndex = index;
+  document.getElementById('thoughtInput').value = thoughts[index];
+  renderTimeline();
+}
+
+function saveThought() {
+  const text = document.getElementById('thoughtInput').value;
+  if (!text) return;
+  thoughts.push(text);
+  currentIndex = thoughts.length - 1;
+  renderTimeline();
+}
+
+function evolveThought() {
+  const text = document.getElementById('thoughtInput').value;
+  if (!text) return;
+
+  suggested = text.includes('replace')
+    ? 'AI may replace tasks, but not human mentorship.'
+    : text + ' (refined with deeper insight)';
+
+  document.getElementById('aiOutput').innerHTML =
+    '<b>Suggested Evolution:</b><br>' + suggested;
+}
+
+function acceptEvolution() {
+  if (!suggested) return;
+  thoughts.push(suggested);
+  currentIndex = thoughts.length - 1;
+  document.getElementById('thoughtInput').value = suggested;
+  renderTimeline();
+}
+</script>
+</body>
+</html>
